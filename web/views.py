@@ -154,13 +154,7 @@ def whoami(request):
             'message': 'لطفا token را نیز ارسال کنید .',
         }, encoder=JSONEncoder)  #
 
-
 # return General Status of a user as Json (income,expense)
-
-
-
-
-
 @csrf_exempt
 @require_POST
 def query_expenses(request):
@@ -171,7 +165,6 @@ def query_expenses(request):
     expenses_serialized = serializers.serialize("json", expenses)
     return JsonResponse(expenses_serialized, encoder=JSONEncoder, safe=False)
 
-
 @csrf_exempt
 @require_POST
 def query_incomes(request):
@@ -181,7 +174,6 @@ def query_incomes(request):
     incomes = Income.objects.filter(user=this_user).order_by('-date')[:num]
     incomes_serialized = serializers.serialize("json", incomes)
     return JsonResponse(incomes_serialized, encoder=JSONEncoder, safe=False)
-
 
 @csrf_exempt
 @require_POST
@@ -200,27 +192,20 @@ def generalstat(request):
     # return {'income':'INCOME','expanse':'EXPANSE'}
     return JsonResponse(context, encoder=JSONEncoder)
 
-
 # homepage of System
-
-
 def index(request):
     context = {}
     return render(request, 'index.html', context)
 
-
-
 @csrf_exempt
 @require_POST
 def edit_expense(request):
-    """edit an income"""
-    print (request.POST)
-    this_text = request.POST['text'] if 'text' in request.POST else ""
-    this_amount = request.POST['amount'] if 'amount' in request.POST else "0"
-    this_pk = request.POST['id'] if 'id' in request.POST else "-1"
-    this_token = request.POST['token'] if 'token' in request.POST else ""
+    """ edit an expense """    
+    this_text = request.POST.get('text', '')
+    this_amount = request.POST.get('amount', 0)
+    this_pk = request.POST.get('id', 0)
+    this_token = request.POST.get('token', '')
     this_user = get_object_or_404(User, token__token=this_token)
-    
     this_expense = get_object_or_404(Expense, pk=this_pk, user=this_user)
     this_expense.text = this_text
     this_expense.amount = this_amount
@@ -233,17 +218,15 @@ def edit_expense(request):
 @require_POST
 def edit_income(request):
     """ edit an income """    
-    this_text = request.POST['text'] if 'text' in request.POST else ""
-    this_amount = request.POST['amount'] if 'amount' in request.POST else "0"
-    this_pk = request.POST['id'] if 'id' in request.POST else "0"
-    this_token = request.POST['token'] if 'token' in request.POST else ""
+    this_text = request.POST.get('text', '')
+    this_amount = request.POST.get('amount', 0)
+    this_pk = request.POST.get('id', 0)
+    this_token = request.POST.get('token', '')
     this_user = get_object_or_404(User, token__token=this_token)
-
     this_income = get_object_or_404(Income, pk=this_pk, user=this_user)
     this_income.text = this_text
     this_income.amount = this_amount
     this_income.save()
-
     return JsonResponse({
         'status': 'ok',
     }, encoder=JSONEncoder)
@@ -254,21 +237,15 @@ def edit_income(request):
 @require_POST
 def submit_income(request):
     """ submit an income """
-
-    # TODO: revise validation for the amount
-    this_date = request.POST['date'] if 'date' in request.POST else timezone.now()
-    this_text = request.POST['text'] if 'text' in request.POST else ""
-    this_amount = request.POST['amount'] if 'amount' in request.POST else "0"
-    this_token = request.POST['token'] if 'token' in request.POST else ""
+    this_date = request.POST.get('date', timezone.now())
+    this_text = request.POST.get('text', '')
+    this_amount = request.POST.get('amount', 0)
+    this_token = request.POST.get('token', '')
     this_user = get_object_or_404(User, token__token=this_token)
-
-    Income.objects.create(user=this_user, amount=this_amount,
-                          text=this_text, date=this_date)
-
+    Income.objects.create(user=this_user, amount=this_amount, text=this_text, date=this_date)
     return JsonResponse({
         'status': 'ok',
     }, encoder=JSONEncoder)
-
 
 # submit an expanse to system (api) , input : token(POST) , output :
 # status = (ok)
@@ -276,17 +253,13 @@ def submit_income(request):
 @require_POST
 def submit_expense(request):
     """ submit an expense """
-
     # TODO: revise validation for the amount
-    this_date = request.POST['date'] if 'date' in request.POST else timezone.now()
-    this_text = request.POST['text'] if 'text' in request.POST else ""
-    this_amount = request.POST['amount'] if 'amount' in request.POST else "0"
-    this_token = request.POST['token'] if 'token' in request.POST else ""
+    this_date = request.POST.get('date', timezone.now())
+    this_text = request.POST.get('text', '')
+    this_amount = request.POST.get('amount', 0)
+    this_token = request.POST.get('token', '')
     this_user = get_object_or_404(User, token__token=this_token)
-
-    Expense.objects.create(user=this_user, amount=this_amount,
-                           text=this_text, date=this_date)
-
+    Expense.objects.create(user=this_user, amount=this_amount, text=this_text, date=this_date)
     return JsonResponse({
         'status': 'ok',
     }, encoder=JSONEncoder)  # return {'status':'ok'}
