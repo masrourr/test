@@ -1,7 +1,7 @@
 
 # Bestoon
 
-A simple Income and Expense system.
+    A simple Income and Expense system.
 
 ## How to run
 
