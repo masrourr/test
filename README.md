@@ -5,7 +5,7 @@
 
 ## How to run
 
-To run Bestoon in development mode; Just use steps below:
+    To run Bestoon in development mode; Just use steps below:
 
 1. Install `python2`, `pip`, `virtualenv` in your system.
 2. Clone the project `https://github.com/jadijadi/bestoon`.
